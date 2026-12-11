@@ -2,7 +2,7 @@
 import { screen, go, back, refresh, backTo, current } from '../router.js';
 import { ic, esc, sheet, toast, tapeProgress, keepFocus } from '../ui.js';
 import { state, save, curG, setCat, addGarment, fitItems, repairItems, hasFit, hasRepair, initAfter, changes, applicableOptions, quote, garmentLines } from '../store.js';
-import { CATEGORIES, ITEMS, FIELDS, CAT_FIELDS, PANTS_PRESETS, FIT2D_PRESETS, METHODS, DAMAGE_ZONES, DAMAGE_TYPES, SUB_PRESET, GARMENT_TRAITS, SAMPLE_PRODUCTS, traitChoices, sizeChart, priceOf, PANTS_HEM_COMBO, catOf, itemOf, won, cm, pantsLenAtFloor } from '../data.js';
+import { REDO_TOL, CATEGORIES, ITEMS, FIELDS, CAT_FIELDS, PANTS_PRESETS, FIT2D_PRESETS, METHODS, DAMAGE_ZONES, DAMAGE_TYPES, SUB_PRESET, GARMENT_TRAITS, SAMPLE_PRODUCTS, traitChoices, sizeChart, priceOf, PANTS_HEM_COMBO, catOf, itemOf, won, cm, pantsLenAtFloor } from '../data.js';
 import { catIcon, sketch, damageMap, fit2d, fit2dPreset, workSample } from '../garments.js';
 
 export const snaps = new Map(); // 3D After 캡처 (저장 안 함, 화면 사이에서만)
@@ -516,6 +516,14 @@ export function ticket(g, i, { editable = false, compact = false } = {}) {
       </dl>
     </div></article>`;
 }
+// 재수선 책임 기준 (12/11 교수님 코멘트 "AI 오차가 나면 누구 책임, 재수선 비용은 누가"). 팀 Challenges (risk) 초안의 책임 구분을 그대로 화면에 씀
+export function rulesHtml({ title = '재수선 책임 기준' } = {}) {
+  return `<section class="card sec rules"><div class="sec-h"><h3>${esc(title)}</h3><span class="tag indigo">요청서가 기준</span></div>
+    <div class="rule"><span class="who is-shop">수선집</span><span>요청서 치수와 <b>${REDO_TOL}cm 넘게</b> 다르게 수선하면 무료로 다시 고쳐요. 어려우면 다른 수선집에 다시 맡겨요</span></div>
+    <div class="rule"><span class="who">옷라인</span><span>요청서를 수선집에 잘못 전달했으면 옷라인이 책임져요</span></div>
+    <div class="rule"><span class="who">손님</span><span>요청서대로 수선됐는데 핏을 바꾸고 싶으면 새 요청으로 맡겨요 (손님 부담)</span></div>
+    <p class="note">AI 핏 미리보기는 치수를 고르는 걸 돕는 참고 그림이에요. 수선은 손님이 확인한 요청서 숫자대로 해요.</p></section>`;
+}
 export function billHtml(q, { showFees = false } = {}) {
   const rows = [];
   q.per.forEach((p, i) => p.lines.forEach(l => rows.push(`<div class="l"><span>${q.per.length > 1 ? `의류 ${i + 1} ` : ''}${esc(l.t)}${l.extra ? ' 추가금' : ' 표준가'}</span><span>${won(l.std)}</span></div>`)));
@@ -540,6 +548,7 @@ screen('req-sheet', {
       <div class="row" style="gap:12px"><span style="width:44px;height:44px;border-radius:50%;background:var(--ok-50);color:var(--ok);display:grid;place-items:center;flex:none">${ic('check', 'ic-24')}</span>
         <div><h2 style="font-size:21px">수선 요청서가 완성됐어요</h2><p class="small muted">수선집에 전달할 내용을 확인해 주세요</p></div></div>
       ${d.garments.map((g, i) => ticket(g, i, { editable: true })).join('')}
+      ${rulesHtml({ title: '이 요청서가 수선 기준이에요' })}
       <button class="btn line stitch" data-add style="height:58px;flex:none;width:100%">${ic('plus')}수선할 의류 추가하기 ${d.garments.length < 2 ? '<span class="tag chalk">2벌부터 5% 할인</span>' : ''}</button>
       <section class="card sec"><div class="sec-h"><h3>예상 수선 금액</h3><span class="tag">옷라인 표준가</span></div>${billHtml(q)}
         <p class="note">수선집마다 추가금이 조금씩 달라요. 다음 화면에서 수선집별 금액을 비교할 수 있어요. 최종 금액은 수선사가 옷을 확인한 뒤 확정돼요.</p></section>

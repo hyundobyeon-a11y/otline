@@ -2,9 +2,9 @@
 import { screen, go, back, refresh, backTo } from '../router.js';
 import { ic, esc, stars, sheet, toast, appbar, fmtDate, fmtShort, fmtTime } from '../ui.js';
 import { state, save, advance, orderSteps, schedule, tailorReply, activeOrders, doneOrders, startDraft, quote } from '../store.js';
-import { REVIEW_TAGS, catOf, shopOf, won, cm, FIELDS } from '../data.js';
+import { REVIEW_TAGS, REDO_TOL, catOf, shopOf, won, cm, FIELDS } from '../data.js';
 import { catIcon, shopHero, workSample } from '../garments.js';
-import { ticket, billHtml } from './request.js';
+import { ticket, billHtml, rulesHtml } from './request.js';
 
 const orderOf = id => state.orders.find(o => o.id === id);
 const gTitle = g => g.name || g.sub || catOf(g.cat).name;
@@ -66,11 +66,11 @@ screen('order', {
     <main class="content">
       <section class="status-card"><span class="k">${o.no} / ${esc(s.name)}</span><h2>${head}</h2><span style="font-size:14px;opacity:.85">${esc(cur.d)}</span>
         <div class="eta"><span>${o.status >= 6 ? '받은 날' : o.booking.receive === 'delivery' ? '도착 예정' : '찾으러 갈 날'}</span><b>${fmtDate(o.status >= 6 ? new Date(o.history[6]) : sch.recv)}</b></div></section>
-      ${o.status < 6 ? `<div class="demo-ctl">${ic('play-circle')}<span class="grow"><b>데모</b>: 수선사 쪽 진행을 한 단계씩 넘겨볼 수 있어요</span><button class="btn xs yellow" data-adv>다음 단계 ${ic('chevron-right', 'ic-16')}</button></div>` : ''}
+      ${o.status < 6 ? `<div class="demo-ctl">${ic('play-circle')}<span class="grow"><b>데모</b>: ${o.shopId === 's1' ? '수선집 쪽 진행 넘겨보기' : '수선사 쪽 진행을 한 단계씩 넘겨볼 수 있어요'}</span>${o.shopId === 's1' ? `<button class="btn xs" data-go="owner">사장님 화면</button>` : ''}<button class="btn xs yellow" data-adv>다음 단계 ${ic('chevron-right', 'ic-16')}</button></div>` : ''}
       <section class="tl">${st.map((x, i) => {
         const cls = i < o.status ? 'past' : i === o.status ? (o.status >= 6 ? 'past' : 'now') : 'future';
         const t = o.history[i] ? new Date(o.history[i]) : null;
-        return `<div class="s ${cls}"><span class="dot">${i < o.status || (i === o.status && o.status >= 6) ? ic('check') : i + 1}</span><div><b>${x.t}</b><small>${t ? `${fmtShort(t)} ${fmtTime(t)}` : i === 4 ? `${fmtShort(sch.done)} 예정` : ''}</small>
+        return `<div class="s ${cls}"><span class="dot">${i < o.status || (i === o.status && o.status >= 6) ? ic('check') : i + 1}</span><div><b>${x.t} <span class="by ${x.by === '수선집' ? 'is-shop' : ''}">${x.by}</span></b><small>${t ? `${fmtShort(t)} ${fmtTime(t)}` : i === 4 ? `${fmtShort(sch.done)} 예정` : ''}</small>
           ${i === 3 && o.status === 3 ? `<div class="acts">
             <button data-photo>${ic('camera')}진행 사진 요청하기<span class="chev">${ic('chevron-right', 'ic-16')}</span></button>
             <button data-go="chat" data-p="${o.id}">${ic('message-circle')}수선사와 채팅하기<span class="chev">${ic('chevron-right', 'ic-16')}</span></button>
@@ -187,20 +187,35 @@ screen('review', {
 });
 
 // ───────── 환불 / 재수선 ─────────
+// 받은 옷을 잰 값과 요청서 치수를 비교해 누구 책임인지 바로 보여줌 (12/11, 허용 오차 REDO_TOL)
+function faultOf(g, f, got) {
+  const v = parseFloat(got); if (!f || !isFinite(v)) return null;
+  const diff = Math.abs(v - g.after[f]);
+  return { diff, shop: diff > REDO_TOL };
+}
+function verdictHtml(g, f, got) {
+  const r = faultOf(g, f, got); if (!r) return '';
+  return r.shop
+    ? `<div class="verdict bad">${ic('alert-triangle')}<span><b>요청서와 ${cm(r.diff)} 달라요. 수선집 책임이에요</b><br>같은 수선집에서 무료로 다시 고쳐요. 어려우면 옷라인이 다른 수선집에 다시 맡겨요.</span></div>`
+    : `<div class="verdict ok">${ic('check-circle-2')}<span><b>요청서 치수대로 수선됐어요</b> (차이 ${cm(r.diff)}, 허용 오차 ${REDO_TOL}cm 안)<br>핏을 바꾸고 싶으면 새 요청으로 맡겨요. 이때 수선비는 손님 부담이에요.</span></div>`;
+}
 const REASONS = ['요청한 치수와 달라요', '마감이 깔끔하지 않아요', '옷이 손상됐어요', '약속한 날짜보다 늦었어요', '기타'];
 screen('claim', {
   render(id) {
     const o = orderOf(id); if (!o) return appbar('문의');
-    const s = shopOf(o.shopId), c = o._cl || (o._cl = { type: 'redo', reason: REASONS[0], text: '' });
+    const s = shopOf(o.shopId), c = o._cl || (o._cl = { type: 'redo', reason: REASONS[0], text: '', got: '' });
     const g = o.garments[0], ch = Object.keys(g.after || {}).filter(f => g.after[f] !== g.m[f]);
     return `${appbar('재수선, 환불 요청')}
     <main class="content">
       <section class="card" style="display:flex;flex-direction:column;gap:6px"><span class="xs muted">문의할 주문</span><b>${esc(s.name)}</b><span class="small sub">${o.garments.map(gTitle).map(esc).join(', ')}, ${won((o.quote || quote(o.garments, s, o.booking)).total)}</span></section>
       <section class="sec"><div class="group-h">어떤 도움이 필요하신가요?</div><div class="opts">
-        ${[['redo', '재수선 요청', '같은 수선집에서 무료로 다시 고쳐요', 'repeat'], ['refund', '환불 요청', '수선 결과를 확인하고 일부나 전부 돌려드려요', 'wallet'], ['etc', '기타 문의', '옷라인 상담원이 답해드려요', 'help-circle']].map(([k, t, d, i]) => `<button class="opt" data-type="${k}" aria-pressed="${c.type === k}"><span class="ico">${ic(i)}</span><span><b>${t}</b><small>${d}</small></span><span class="radio"></span></button>`).join('')}</div></section>
+        ${[['redo', '재수선 요청', '요청서와 다르게 수선됐으면 무료로 다시 고쳐요', 'repeat'], ['refund', '환불 요청', '수선 결과를 확인하고 일부나 전부 돌려드려요', 'wallet'], ['etc', '기타 문의', '옷라인 상담원이 답해드려요', 'help-circle']].map(([k, t, d, i]) => `<button class="opt" data-type="${k}" aria-pressed="${c.type === k}"><span class="ico">${ic(i)}</span><span><b>${t}</b><small>${d}</small></span><span class="radio"></span></button>`).join('')}</div></section>
       <section class="sec"><div class="group-h">요청 사유</div><div class="chips wrap">${REASONS.map(r => `<button class="chip sm filter" data-reason="${r}" aria-pressed="${c.reason === r}">${r}</button>`).join('')}</div></section>
       ${ch.length ? `<section class="sec"><div class="group-h">기존 수선 요청서</div><div class="card flat small">${ch.map(f => `<div class="row between" style="padding:4px 0"><span>${FIELDS[f].label}</span><span>${cm(g.m[f])} → <b>${cm(g.after[f])}</b> 요청</span></div>`).join('')}
-        <label class="field" style="margin-top:8px"><span>받은 옷을 재보니 (선택)</span><span class="unit" data-u="cm"><input class="input" type="number" id="got" placeholder="${cm(g.after[ch[0]]).replace('cm', '')}" step="0.5"></span></label></div></section>` : ''}
+        ${o.history[4] ? `<p class="xs muted" style="margin-top:6px">${ic('check-check', 'ic-16')} 수선집 완료 기록: ${fmtShort(new Date(o.history[4]))} ${fmtTime(new Date(o.history[4]))} "요청서 치수대로 완료"</p>` : ''}
+        <label class="field" style="margin-top:8px"><span>받은 옷을 재보니 (${FIELDS[ch[0]].label})</span><span class="unit" data-u="cm"><input class="input" type="number" id="got" placeholder="${cm(g.after[ch[0]]).replace('cm', '')}" step="0.5" value="${esc(c.got || '')}"></span></label>
+        <div id="verdict">${verdictHtml(g, ch[0], c.got)}</div></div></section>` : ''}
+      ${rulesHtml()}
       <section class="sec"><div class="group-h">상세 내용</div><textarea class="input" id="ct" placeholder="불편한 점을 적어주세요">${esc(c.text)}</textarea>
         <label class="photo-slot" style="aspect-ratio:auto;height:64px;flex-direction:row">${ic('camera')}<span>수선 결과 사진 첨부</span><input type="file" accept="image/*"></label></section>
       <div class="notice">${ic('life-buoy')}<span><b>옷라인이 도와드릴게요.</b> 요청은 수선집에 바로 가지 않고 옷라인이 먼저 확인한 뒤 전달해요. 결과는 MY 옷라인 &gt; 재수선/환불 문의에서 볼 수 있어요.</span></div>
@@ -214,12 +229,15 @@ screen('claim', {
       if (b.dataset.type) { c.type = b.dataset.type; el.querySelectorAll('[data-type]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
       else if (b.dataset.reason) { c.reason = b.dataset.reason; el.querySelectorAll('[data-reason]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
       else if (b.hasAttribute('data-submit')) {
-        state.claims.unshift({ id: 'c' + Date.now(), orderId: o.id, shopId: o.shopId, type: c.type, reason: c.reason, text: c.text, got: el.querySelector('#got')?.value || null, at: new Date().toISOString(), status: '옷라인 검토 중' });
+        const g = o.garments[0], f = Object.keys(g.after || {}).find(k => g.after[k] !== g.m[k]), r = faultOf(g, f, el.querySelector('#got')?.value);
+        state.claims.unshift({ id: 'c' + Date.now(), orderId: o.id, shopId: o.shopId, type: c.type, reason: c.reason, text: c.text, got: el.querySelector('#got')?.value || null, fault: r ? (r.shop ? '수선집 책임, 무료 재수선' : '요청서대로 수선됨, 손님 부담') : null, at: new Date().toISOString(), status: '옷라인 검토 중' });
         o.claimed = true; delete o._cl;
         state.alerts.unshift({ id: 'a' + Date.now(), t: new Date().toISOString(), icon: 'life-buoy', title: '문의를 접수했어요', body: '옷라인이 확인하고 하루 안에 답해드릴게요.', to: 'my', read: false });
         save(); toast('문의를 접수했어요', 'life-buoy'); back();
       }
     });
     el.querySelector('#ct').addEventListener('input', e => { c.text = e.target.value; });
+    const gi = el.querySelector('#got');
+    if (gi) gi.addEventListener('input', () => { const g = o.garments[0], f = Object.keys(g.after || {}).find(k => g.after[k] !== g.m[k]); c.got = gi.value; el.querySelector('#verdict').innerHTML = verdictHtml(g, f, gi.value); });
   },
 });

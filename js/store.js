@@ -226,14 +226,15 @@ const STEP_MSG = {
   1: (s) => ({ them: '요청서 확인했어요. 말씀하신 치수대로 작업 가능해요. 예약 확정할게요!' }),
   2: (s, o) => ({ sys: o.booking.dropoff === 'pickup' ? '옷을 수거해서 수선집에 맡겼어요.' : '수선집에 옷을 맡기셨어요.' }),
   3: () => ({ them: '지금 작업 시작합니다. 진행 사진이 필요하면 말씀 주세요.' }),
-  4: () => ({ them: '수선 끝났어요. 요청하신 치수 다시 재봤는데 딱 맞아요.' }),
-  5: (s, o) => ({ sys: o.booking.ship === 'self' ? '수선사가 직접 옷을 가져다드리러 출발했어요.' : '옷이 배송을 시작했어요.' }),
+  4: () => ({ them: '수선 끝났어요. 요청서 치수대로 완료했어요.' }),
+  5: (s, o) => ({ sys: o.booking.receive !== 'delivery' ? '수선이 끝났어요. 매장에서 옷을 찾아가세요.' : o.booking.ship === 'self' ? '수선사가 직접 옷을 가져다드리러 출발했어요.' : '옷이 배송을 시작했어요.' }),
   6: () => ({ sys: '수령을 확인했어요. 안심결제 금액이 수선사에게 정산돼요.' }),
 };
 export const orderSteps = o => {
-  const ship = o.booking.receive !== 'delivery' ? { id: 'shipping', t: '수령 대기', d: '매장에서 옷을 찾아가세요' }
-    : o.booking.ship === 'self' ? { id: 'shipping', t: '가게 직접 배달 중', d: '수선사가 직접 옷을 가져다드리고 있어요' } : null;
-  return ship ? ORDER_STEPS.map(s => s.id === 'shipping' ? ship : s) : ORDER_STEPS;
+  const ship = o.booking.receive !== 'delivery' ? { id: 'shipping', t: '수령 대기', d: '매장에서 옷을 찾아가세요', by: '자동' }
+    : o.booking.ship === 'self' ? { id: 'shipping', t: '가게 직접 배달 중', d: '수선사가 직접 옷을 가져다드리고 있어요', by: '수선집' } : null;
+  const drop = o.booking.dropoff !== 'pickup' ? { id: 'collected', t: '옷 맡김', d: '옷을 수선집에 맡겼어요', by: '손님' } : null;
+  return ORDER_STEPS.map(s => s.id === 'shipping' && ship ? ship : s.id === 'collected' && drop ? drop : s);
 };
 export function advance(o) {
   if (o.status >= 6) return;
