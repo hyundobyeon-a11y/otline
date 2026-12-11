@@ -63,6 +63,19 @@ function actionOf(o) {
   }
 }
 
+// 손님 문의 (12/11 팀원 전달: 교수님이 "고연령 사장님이 실시간 채팅을 할 수 있나" 의문).
+// 손님 채팅은 옷라인 상담원이 먼저 받아 한 문장으로 정리해 보내고, 사장님은 글자 대신 버튼 하나로 답하거나 안심번호로 전화함
+const ASK = { who: '이○○ 손님', item: '베이지 면바지', q: '밑단 통도 같이 줄이면 내일 오후까지 받을 수 있을까요?',
+  replies: ['네, 내일 오후까지 돼요', '하루 더 걸려요', '전화로 설명할게요'] };
+function askHtml() {
+  const a = state.ownerAsk;
+  return `<section class="card sec o-askcard"><div class="sec-h"><h3>손님 문의 ${a == null ? 1 : 0}건</h3><span class="tag">상담원이 정리</span></div>
+    <div class="o-q"><span>${esc(ASK.who)}, ${esc(ASK.item)}</span><p>"${esc(ASK.q)}"</p><small>${ic('headphones', 'ic-16')}손님 채팅을 옷라인 상담원이 한 문장으로 정리했어요</small></div>
+    ${a == null ? `<div class="o-replies">${ASK.replies.map((r, i) => `<button class="o-reply ${i === 2 ? 'call' : ''}" data-reply="${i}">${i === 2 ? ic('phone') : ''}${esc(r)}</button>`).join('')}</div>`
+      : `<div class="o-ans">${ic(a === 2 ? 'phone' : 'check-circle-2')}<span>${a === 2 ? '안심번호로 손님과 전화를 연결했어요' : `"${esc(ASK.replies[a])}"라고 손님에게 전달했어요`}</span></div>`}
+    <p class="o-note">${ic('hand', 'ic-16')}글자를 칠 필요 없이 버튼 하나로 답해요. 길게 설명할 땐 전화로 바로 연결돼요.</p></section>`;
+}
+
 // 사장님이 누르는 3단계 (요청 받기, 수선 시작, 수선 완료) 진행 점
 const SHOP_STEPS = [['요청 받기', 1], ['수선 시작', 3], ['수선 완료', 4]];
 const dots = o => `<div class="o-steps">${SHOP_STEPS.map(([t, k]) => `<span class="${o.status >= k ? 'on' : ''}"><i>${o.status >= k ? ic('check') : ''}</i>${t}</span>`).join('')}</div>`;
@@ -127,6 +140,7 @@ screen('owner', {
         </div></section>
       <div class="notice">${ic('hand')}<span>사장님이 누르는 버튼은 <b>요청 받기, 수선 시작, 수선 완료</b> 3개예요. 수거와 배송은 옷라인 기사가, 손님 문의는 옷라인 상담원이 먼저 받아요.</span></div>
       ${todo.length ? `<section class="sec"><div class="group-h">지금 할 일</div>${todo.map(card).join('')}</section>` : ''}
+      ${askHtml()}
       ${rest.length ? `<section class="sec"><div class="group-h">기다리는 중</div>${rest.map(card).join('')}</section>` : ''}
       <section class="card sec"><div class="sec-h"><h3>앱이 어려우면 문자로</h3><span class="tag">전화, 문자 대행</span></div>
         <p class="small sub">새 요청이 오면 옷라인이 문자로 보내드려요. 숫자 하나만 답장하면 앱 버튼을 누른 것과 같아요.</p>
@@ -137,7 +151,7 @@ screen('owner', {
         </div></section>
       <section class="card sec"><div class="sec-h"><h3>옷라인이 대신 해드리는 일</h3></div>
         <div class="o-help">
-          <span>${ic('message-circle')}<b>손님 문의</b>옷라인 상담원이 먼저 받고, 꼭 필요한 것만 전화로 여쭤봐요</span>
+          <span>${ic('message-circle')}<b>손님 문의</b>옷라인 상담원이 먼저 받아 정리하고, 사장님은 버튼이나 전화로 답해요</span>
           <span>${ic('clipboard-list')}<b>가게 정보 등록</b>가격표, 작업 사진은 옷라인 직원이 방문해서 올려드려요</span>
           <span>${ic('truck')}<b>수거, 배송</b>옷라인 기사가 가게로 가지러 오고 가져다드려요</span>
         </div></section>
@@ -148,6 +162,10 @@ screen('owner', {
   mount(el) {
     el.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.reply != null) {
+        state.ownerAsk = +b.dataset.reply; save();
+        toast(state.ownerAsk === 2 ? '안심번호로 손님에게 전화를 연결해요' : '답을 손님 채팅에 전달했어요', state.ownerAsk === 2 ? 'phone' : 'message-circle'); refresh(); return;
+      }
       const o = findOrder(b.dataset.act || b.dataset.demo || b.dataset.decline); if (!o) return;
       if (b.dataset.act) {
         const a = actionOf(o);

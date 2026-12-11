@@ -824,3 +824,16 @@ table.mt.sz tr.on td{color:var(--tint);font-weight:700}
 .owner .o-ask svg.lucide{flex:none;margin-top:3px;color:var(--tint)}
 .owner .o-ask b{color:var(--tint);margin-right:4px}
 .owner .o-req .o-measure{background:var(--tape-50)}
+
+/* 12/11 사장님 화면: 손님 문의를 버튼으로 답함 */
+.owner .o-askcard{display:flex;flex-direction:column;gap:12px}
+.owner .o-q{background:var(--surface-2);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.owner .o-q span{font-size:13px;color:var(--ink-3);font-weight:500}
+.owner .o-q p{margin:0;font-size:18px;line-height:1.45;font-weight:700;color:var(--ink)}
+.owner .o-q small{font-size:12.5px;color:var(--ink-3)}
+.owner .o-q small svg.lucide{vertical-align:-3px;margin-right:4px}
+.owner .o-replies{display:flex;flex-direction:column;gap:8px}
+.owner .o-reply{height:56px;border:0;border-radius:16px;background:var(--indigo-50);color:var(--tint);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.owner .o-reply.call{background:var(--surface-2);color:var(--ink)}
+.owner .o-reply:active{transform:scale(.98)}
+.owner .o-ans{display:flex;gap:8px;align-items:center;background:var(--ok-50);color:var(--ok);border-radius:14px;padding:12px 14px;font-size:15px;font-weight:700}
