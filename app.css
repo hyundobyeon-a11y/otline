@@ -837,3 +837,58 @@ table.mt.sz tr.on td{color:var(--tint);font-weight:700}
 .owner .o-reply.call{background:var(--surface-2);color:var(--ink)}
 .owner .o-reply:active{transform:scale(.98)}
 .owner .o-ans{display:flex;gap:8px;align-items:center;background:var(--ok-50);color:var(--ok);border-radius:14px;padding:12px 14px;font-size:15px;font-weight:700}
+
+/* AI 수선 상담 (STEP 1), AI FIT Assistant 카드 (STEP 3), 12/13 */
+.ai-av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--indigo),#5d7fe0);color:#fff;display:inline-grid;place-items:center;flex:none}
+.ai-av svg.lucide{width:15px;height:15px}
+.ai-av.shop{background:linear-gradient(135deg,#d8473d,#f08a4b)}
+.ai-entry{border:0;width:100%;text-align:left;display:flex;gap:12px;align-items:center;background:var(--indigo-50);border-radius:20px;padding:14px 15px;color:var(--ink);font:inherit;line-height:1.4}
+.ai-entry b{font-size:15.5px}
+.ai-entry .ai-av{width:40px;height:40px}
+.ai-entry .ai-av svg.lucide{width:21px;height:21px}
+.ai-entry > svg.lucide{color:var(--tint);flex:none}
+.ai-head{flex:none;display:flex;gap:10px;align-items:center;margin:0 12px 6px;padding:10px 14px;border-radius:18px;background:var(--indigo-50);font-size:14px;line-height:1.4}
+.ai-head .gi{width:30px;height:30px;border-radius:50%;background:var(--surface);color:var(--tint);display:grid;place-items:center;flex:none}
+.ai-head .gi svg.lucide{width:17px;height:17px}
+.ai-who{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--ink-2);margin:8px 0 1px}
+.ai-who .ai-av{width:22px;height:22px}
+.ai-who .ai-av svg.lucide{width:13px;height:13px}
+.msg.ai{align-self:flex-start;background:var(--indigo-50);color:var(--ink);border-bottom-left-radius:5px}
+.msg.me.photo{padding:0;background:transparent}
+.msg.me.photo img{width:160px;height:auto;border-radius:18px;display:block}
+.ai-think{align-self:flex-start;display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink-3);padding:6px 4px}
+.ai-think svg.lucide{width:16px;height:16px;color:var(--tint);animation:aispin 1s linear infinite}
+@keyframes aispin{to{transform:rotate(360deg)}}
+.ai-card{align-self:stretch;background:var(--surface-2);border-radius:20px;padding:15px;display:flex;flex-direction:column;gap:11px;margin:2px 0 4px}
+.ai-card h4{margin:0;font-size:15.5px;display:flex;gap:7px;align-items:center}
+.ai-card h4 svg.lucide{color:var(--tint)}
+.ai-card .rows{display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.ai-card .rows div{display:flex;justify-content:space-between;gap:10px}
+.ai-card .rows .sum{border-top:1px solid var(--line);padding-top:8px;font-weight:700}
+.ai-card .rows .sum span:last-child{color:var(--tint)}
+.ai-card .btn{height:46px;font-size:15px;flex:none}
+.why{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.why li{display:flex;gap:8px;font-size:13.5px;color:var(--ink-2);line-height:1.45}
+.why svg.lucide{width:16px;height:16px;color:var(--tint);flex:none;margin-top:2px}
+.aifit{background:var(--surface);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:12px}
+.aifit-h{display:flex;align-items:center;gap:8px}
+.aifit-h b{font-size:16px;letter-spacing:-.01em}
+.aifit-h .tag{margin-left:auto}
+.aifit-in{display:flex;gap:8px;align-items:center}
+.aifit-in input{flex:1;height:44px;border-radius:22px;border:0;background:var(--surface-2);padding:0 16px;font-size:15px;outline:none;min-width:0;color:var(--ink);font-family:inherit}
+.aifit-in .send{width:36px;height:36px;border-radius:50%;border:0;background:var(--tint);color:#fff;display:grid;place-items:center;flex:none}
+.aifit-in .send svg.lucide{width:18px;height:18px;stroke-width:2.6}
+.aifit .thread{display:flex;flex-direction:column;gap:6px}
+.aifit .bub{max-width:88%;padding:9px 13px;border-radius:18px;font-size:14.5px;line-height:1.45;word-break:keep-all}
+.aifit .bub.me{align-self:flex-end;background:#0a84ff;color:#fff;border-bottom-right-radius:5px}
+.aifit .bub.ai{align-self:flex-start;background:var(--indigo-50);color:var(--ink);border-bottom-left-radius:5px}
+.aifit-rec{border-radius:18px;background:var(--surface-2);padding:14px;display:flex;flex-direction:column;gap:10px}
+.aifit-rec .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.aifit-rec .top b{font-size:20px;color:var(--tint);letter-spacing:-.02em}
+.aifit-rec .len{font-size:14px;color:var(--ink-2);margin-left:auto;font-weight:700}
+.aifit-rec .len small{color:var(--chalk);font-weight:700}
+.alts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.alts button{border:0;border-radius:14px;background:var(--surface);padding:9px 9px;text-align:left;font-size:13.5px;font-weight:700;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);line-height:1.3;font-family:inherit}
+.alts button small{display:block;font-weight:500;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.alts button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--tint);background:var(--indigo-50)}
+.aifit .typing{background:var(--indigo-50)}

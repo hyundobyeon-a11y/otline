@@ -4,6 +4,7 @@ import { ic, esc, sheet, toast, tapeProgress, keepFocus } from '../ui.js';
 import { state, save, curG, setCat, addGarment, fitItems, repairItems, hasFit, hasRepair, initAfter, changes, applicableOptions, quote, garmentLines } from '../store.js';
 import { REDO_TOL, CATEGORIES, ITEMS, FIELDS, CAT_FIELDS, PANTS_PRESETS, FIT2D_PRESETS, METHODS, DAMAGE_ZONES, DAMAGE_TYPES, SUB_PRESET, GARMENT_TRAITS, SAMPLE_PRODUCTS, traitChoices, sizeChart, priceOf, PANTS_HEM_COMBO, catOf, itemOf, won, cm, pantsLenAtFloor } from '../data.js';
 import { catIcon, sketch, damageMap, fit2d, fit2dPreset, workSample } from '../garments.js';
+import { consultEntry, aiFitHtml, wireAiFit, hemNote } from './ai.js';
 
 export const snaps = new Map(); // 3D After 캡처 (저장 안 함, 화면 사이에서만)
 const TOTAL = 5;
@@ -79,6 +80,7 @@ screen('req-items', {
     <main class="content">
       ${tapeProgress(1, TOTAL, '수선 항목')}
       <div class="mini-sum"><span class="gi">${catIcon(g.cat)}</span><span class="grow"><span class="xs muted">의류 ${gNo()}</span><br><b>${esc(catOf(g.cat).name)} / ${esc(g.sub || '')}</b>${g.name ? ` <span class="small muted">${esc(g.name)}</span>` : ''}</span><button class="btn xs line" data-back>변경</button></div>
+      ${consultEntry(g)}
       <div class="qhead"><h2>어떤 부분을 수선할까요?</h2><p>여러 항목을 함께 고를 수 있어요 <button class="link strong" data-go="prices">${ic('receipt', 'ic-16')}가격표 보기</button></p></div>
       <section class="sec"><div class="group-h">${ic('ruler', 'ic-16')}핏, 사이즈 수선 <span class="tag indigo">${catOf(g.cat).fit3d ? '3D' : 'AI'} 핏 미리보기</span></div>
         <div class="opts">${list.filter(i => i.group === 'fit').map(row).join('')}</div>
@@ -192,10 +194,7 @@ screen('req-fit', {
       if (g.cat === 'pants' && it.id === 'hem') {
         const rec = SUB_PRESET[g.sub] || 'mid', recP = PANTS_PRESETS.find(p => p.id === rec);
         controls += `<section class="sec"><div class="group-h">${ic('ruler', 'ic-16')}기장 <small>밑단이 발목 어디쯤 올지 골라요</small></div>
-          ${(() => { const recLen = pantsLenAtFloor(b, g.m, recP.floor), nowFloor = b.inseam - (g.m.len - g.m.rise);
-            return recLen < g.m.len
-              ? `<div class="ai-note">${ic('sparkles')}<span>지금은 밑단이 ${nowFloor <= 0 ? `바닥에 ${cm(-nowFloor || 0)} 쌓여요` : `바닥 위 ${cm(nowFloor)}에 와요`}. 키 ${b.height}cm, 다리 안쪽 ${b.inseam}cm 기준 ${esc(g.sub || '바지')} 추천 기장: <b>${recP.name}</b> (총장 ${cm(recLen)}, ${cm(g.m.len - recLen)} 줄임)</span></div>`
-              : `<div class="ai-note">${ic('sparkles')}<span>지금 밑단이 바닥 위 ${cm(nowFloor)}라 ${esc(g.sub || '바지')} 추천 기장(<b>${recP.name}</b>)보다 이미 짧아요. 더 짧게 원할 때만 줄이세요</span></div>`; })()}
+          <div class="ai-note" id="hemNote">${hemNote(g)}</div>
           <div class="presets">${PANTS_PRESETS.map(p => `<button data-preset="${p.id}" aria-pressed="${g.preset === p.id}">${legIcon(p.floor)}${p.name}<small>바닥 위 ${p.floor}cm</small></button>`).join('')}</div>
           ${slider('len', '총장', g.after.len, Math.max(60, g.m.len - 24), g.m.len, g.m.len)}</section>`;
       } else if (g.cat === 'pants') {
@@ -211,9 +210,10 @@ screen('req-fit', {
       }
     }
     const delta = main ? `${FIELDS[main.f].label} ${main.d > 0 ? '+' : '−'}${cm(Math.abs(main.d))}` : '변경 없음';
-    return `${bar('AI Fit Assistant')}
+    return `${bar('AI FIT Assistant')}
     <main class="content">
       ${tapeProgress(3, TOTAL, '원하는 핏')}
+      ${use3d && its.some(i => i.id === 'hem') ? aiFitHtml(g) : ''}
       <div class="fitstage" id="stage">
         <div class="pane">${use3d ? '<span class="lab">BEFORE</span>' : ''}${use3d ? '<canvas id="cvB" aria-label="수선 전 3D"></canvas>' : `<div id="svB" style="width:100%">${fit2d(g.cat, { body: b, m: g.m, item: its[0]?.id, mode: 'before' })}</div>`}</div>
         <div class="pane">${use3d ? '<span class="lab after">AFTER</span>' : ''}${use3d ? '<canvas id="cvA" aria-label="수선 후 3D"></canvas>' : `<div id="svA" style="width:100%">${fit2d(g.cat, { body: b, m: { ...g.after, __ghost: g.m }, item: its[0]?.id, mode: 'after' })}</div>`}</div>
@@ -285,7 +285,8 @@ screen('req-fit', {
       else if (b.dataset.info != null) openInfo(b.dataset.info);
       else if (b.hasAttribute('data-next')) { snap(); go('req-detail'); }
     });
-    return () => { alive = false; cancelAnimationFrame(raf); if (fit) { snap(); fit.dispose(); } };
+    const unAi = wireAiFit(el, g, () => { const n = el.querySelector('#hemNote'); if (n) n.innerHTML = hemNote(g); });
+    return () => { alive = false; unAi(); cancelAnimationFrame(raf); if (fit) { snap(); fit.dispose(); } };
   },
 });
 
