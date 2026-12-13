@@ -1,4 +1,4 @@
-// 옷라인 AI Fit Assistant: 바지 3D Before/After
+// 옷라인 FIT Assistant: 바지 3D Before/After
 // demo/src_fit3d.html 의 3D 부분을 앱 화면용 모듈로 옮김.
 // 몸과 바지는 MakeHuman(MPFB) 메시 (models/mh_male.glb, mh_female.glb, demo/_blender/make_human.py 로 뽑음).
 //

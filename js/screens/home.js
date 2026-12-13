@@ -58,7 +58,7 @@ screen('home', {
     <main class="content">
       <button class="hero-cta" data-start>
         <span class="tape-strip"></span>
-        <span class="k">${ic('sparkles', 'ic-16')} AI FIT ASSISTANT</span>
+        <span class="k">${ic('sparkles', 'ic-16')} FIT ASSISTANT</span>
         <h2>수선 맡기기 전에<br>미리 입어보세요</h2>
         <p>실측 사이즈만 넣으면 수선 후 핏을 보여주고 요청서를 만들어 드려요</p>
         <span class="go">수선 맡기기 ${ic('arrow-right', 'ic-16')}</span>
@@ -201,7 +201,7 @@ screen('search', {
       const items = [];
       for (const c of CATEGORIES) for (const it of ITEMS[c.id]) if (hit(c.name + ' ' + it.name) || hit(it.name)) items.push({ c, it });
       res.innerHTML = `${items.length ? `<section class="sec"><div class="sec-h"><h3>수선 항목</h3><span class="muted small">눌러서 바로 요청서 만들기</span></div>
-        <div>${items.slice(0, 8).map(({ c, it }) => `<button class="res-row" data-item="${c.id}:${it.id}"><span class="ico"><span style="width:26px;height:26px;display:block;color:var(--indigo)">${catIcon(c.id)}</span></span><span class="grow"><b>${c.name} ${it.name}</b><br><span class="xs muted">${it.group === 'fit' ? 'AI 핏 미리보기 가능' : '사진으로 손상 부위 전달'}</span></span><span class="price">${won(it.price)}~</span></button>`).join('')}</div></section>` : ''}
+        <div>${items.slice(0, 8).map(({ c, it }) => `<button class="res-row" data-item="${c.id}:${it.id}"><span class="ico"><span style="width:26px;height:26px;display:block;color:var(--indigo)">${catIcon(c.id)}</span></span><span class="grow"><b>${c.name} ${it.name}</b><br><span class="xs muted">${it.group === 'fit' ? '핏 미리보기 가능' : '사진으로 손상 부위 전달'}</span></span><span class="price">${won(it.price)}~</span></button>`).join('')}</div></section>` : ''}
         <section class="sec"><div class="sec-h"><h3>수선집 ${shops.length}곳</h3></div>${shops.length ? demoNote() : ''}${shops.map(s => shopRow(s)).join('') || '<p class="small muted">이름이 맞는 수선집이 없어요.</p>'}</section>`;
     };
     inp.addEventListener('input', draw);

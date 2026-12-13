@@ -47,12 +47,12 @@ export const SAMPLE_MEASURE = {
 };
 
 // 수선 항목. group: fit(핏, 사이즈 수선) / repair(기타 수선, 손상 복원)
-// changes: 이 항목이 바꾸는 실측 칸. preview: AI 핏 단계에서 쓰는 미리보기 종류
+// changes: 이 항목이 바꾸는 실측 칸. preview: FIT Assistant 단계에서 쓰는 미리보기 종류
 // price = 옷라인 표준가. src: 'm' = 모두의수선 공식 가격표(ref/모두의수선_가격표_1127.md, 11/27 확인)를 그대로 씀, ref = 그 표의 항목 이름
 //   src 가 없으면 그 표에 없는 항목이라 옷라인 예시 가격 ('news' = 수선업 기사 근거). sub = 세부 종류별 다른 값 (청바지, 코트)
 export const ITEMS = {
   pants: [
-    { id: 'hem',      group: 'fit', name: '기장 줄임',       price: 8000,  sub: { '청바지': 13000 }, src: 'm', ref: '기장 줄임 기본형', changes: ['len'],    preview: '3d' },
+    { id: 'hem',      group: 'fit', name: '기장 줄임',       price: 7500,  sub: { '청바지': 13000 }, src: 'm', ref: '기장 줄임 기본형', changes: ['len'],    preview: '3d' },
     { id: 'hemW',     group: 'fit', name: '밑단 통 줄임',     price: 18000, sub: { '청바지': 20000 }, src: 'm', ref: '전체통 줄임 발목', changes: ['hemH'],   preview: '3d' },
     { id: 'taper',    group: 'fit', name: '통 줄임 (허벅지부터)', price: 18000, sub: { '청바지': 20000 }, src: 'm', ref: '전체통 줄임 전체', changes: ['thighH', 'hemH'], preview: '3d' },
     { id: 'waistIn',  group: 'fit', name: '허리 줄임',       price: 18000, sub: { '청바지': 20000 }, src: 'm', ref: '허리/힙 줄임 허리', changes: ['waistH'], preview: '3d' },

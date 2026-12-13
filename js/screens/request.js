@@ -1,4 +1,4 @@
-// 수선 맡기기 5단계: 의류와 항목 → 실측 → AI 핏 → 세부 요청 → 요청서
+// 수선 맡기기 5단계: 의류와 항목 → 실측 → FIT Assistant → 세부 요청 → 요청서
 import { screen, go, back, refresh, backTo, current } from '../router.js';
 import { ic, esc, sheet, toast, tapeProgress, keepFocus } from '../ui.js';
 import { state, save, curG, setCat, addGarment, fitItems, repairItems, hasFit, hasRepair, initAfter, changes, applicableOptions, quote, garmentLines } from '../store.js';
@@ -164,7 +164,7 @@ function guideSheet(g) {
     <button class="btn primary" data-close>확인</button>`);
 }
 
-// ───────── STEP 3. AI 핏 ─────────
+// ───────── STEP 3. FIT Assistant ─────────
 function kindFor(g, it) {
   if (it.id === 'hem') return g.cat === 'skirt' ? 'skirt_hem' : g.cat === 'dress' ? 'dress_hem' : g.cat === 'pants' ? null : 'top_hem';
   if (it.id === 'sleeve') return g.cat === 'tee' && g.sub !== '긴팔' && g.sub !== '맨투맨' && g.sub !== '후드' ? 'short_sleeve' : 'sleeve';
@@ -210,7 +210,7 @@ screen('req-fit', {
       }
     }
     const delta = main ? `${FIELDS[main.f].label} ${main.d > 0 ? '+' : '−'}${cm(Math.abs(main.d))}` : '변경 없음';
-    return `${bar('AI FIT Assistant')}
+    return `${bar('FIT Assistant')}
     <main class="content">
       ${tapeProgress(3, TOTAL, '원하는 핏')}
       ${use3d && its.some(i => i.id === 'hem') ? aiFitHtml(g) : ''}
@@ -523,7 +523,7 @@ export function rulesHtml({ title = '재수선 책임 기준' } = {}) {
     <div class="rule"><span class="who is-shop">수선집</span><span>요청서 치수와 <b>${REDO_TOL}cm 넘게</b> 다르게 수선하면 무료로 다시 고쳐요. 어려우면 다른 수선집에 다시 맡겨요</span></div>
     <div class="rule"><span class="who">옷라인</span><span>요청서를 수선집에 잘못 전달했으면 옷라인이 책임져요</span></div>
     <div class="rule"><span class="who">손님</span><span>요청서대로 수선됐는데 핏을 바꾸고 싶으면 새 요청으로 맡겨요 (손님 부담)</span></div>
-    <p class="note">AI 핏 미리보기는 치수를 고르는 걸 돕는 참고 그림이에요. 수선은 손님이 확인한 요청서 숫자대로 해요.</p></section>`;
+    <p class="note">FIT Assistant 미리보기는 치수를 고르는 걸 돕는 참고 그림이에요. 수선은 손님이 확인한 요청서 숫자대로 해요.</p></section>`;
 }
 export function billHtml(q, { showFees = false } = {}) {
   const rows = [];
