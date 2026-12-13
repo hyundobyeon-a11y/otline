@@ -273,7 +273,10 @@ function fitReasons(g, a, id) {
   const b = state.body, p = presetOf(id), len = lenFor(g, id);
   const out = [[ 'ruler', `키 ${b.height}cm, 다리 안쪽 ${b.inseam}cm면 총장 ${cm(len)}에서 밑단이 바닥 위 ${p.floor}cm에 와요` ]];
   const mat = g.info && g.info.applied && g.info.traits && g.info.traits.mat;
-  out.push(['shirt', `${PURPOSE_TXT[a.purpose]}${a.shoes ? `에 ${SHOE_OBJ[a.shoes]} 주로 신으면` : '이면'} ${FIT_DESC[id]} 길이가 잘 어울려요${mat && mat !== '기타' ? `. ${mat} 소재라 밑단이 너무 쌓이지 않게 잡았어요` : ''}`]);
+  const cond = `${PURPOSE_TXT[a.purpose]}${a.shoes ? `에 ${SHOE_OBJ[a.shoes]} 주로 신으면` : '이면'}`;
+  out.push(['shirt', id === a.rec
+    ? `${cond} ${FIT_DESC[id]} 길이가 잘 어울려요${mat && mat !== '기타' ? `. ${mat} 소재라 밑단이 너무 쌓이지 않게 잡았어요` : ''}`
+    : `${FIT_DESC[id]} 길이예요. ${cond} AI는 ${presetOf(a.rec).name} 기장을 추천해요`]);
   const past = pastOrder(g);
   if (past) out.push(['archive', `내 옷장: 지난번 ${past.x.name}${past.x.preset === id ? '도' : '는'} ${presetOf(past.x.preset).name}(총장 ${cm(past.x.after.len)})로 맡기셨어요`]);
   return out;
